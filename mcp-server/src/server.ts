@@ -173,8 +173,8 @@ server.tool(
       .describe("How often the employee is paid"),
     regular_hours: z.number().optional().describe("Regular hours worked this period (e.g., 40 for a full week)"),
     overtime_hours: z.number().optional().describe("Overtime hours worked this period"),
-    bonus: z.number().optional().describe("Bonus amount in dollars for this period"),
-    other_earnings: z.number().optional().describe("Other earnings in dollars for this period"),
+    bonus: z.number().optional().describe("Bonus amount in dollars for this period, 0 to 99,999"),
+    other_earnings: z.number().optional().describe("Other earnings in dollars for this period, 0 to 99,999"),
     voluntary_set_aside: z
       .object({
         skip: z.boolean().optional().describe("Skip the active set-aside rule for this paycheck only"),
@@ -239,8 +239,8 @@ server.tool(
       .describe("How often the employee is paid"),
     regular_hours: z.number().optional().describe("Regular hours worked this period (e.g., 40 for a full week)"),
     overtime_hours: z.number().optional().describe("Overtime hours worked this period"),
-    bonus: z.number().optional().describe("Bonus amount in dollars for this period"),
-    other_earnings: z.number().optional().describe("Other earnings in dollars for this period"),
+    bonus: z.number().optional().describe("Bonus amount in dollars for this period, 0 to 99,999"),
+    other_earnings: z.number().optional().describe("Other earnings in dollars for this period, 0 to 99,999"),
     payment_method: z
       .enum(["direct_deposit", "check", "cash"])
       .optional()

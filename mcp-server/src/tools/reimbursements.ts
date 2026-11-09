@@ -49,8 +49,10 @@ export const reimbursementsParam = z
   .optional()
   .describe(
     "Optional. Up to 10 reimbursements paid with this paycheck: mileage, transit, parking or other. " +
-      "NannyKeeper adds them to net pay, outside gross pay, without calculating tax on them; a transit or parking " +
-      "line over the monthly limit, or in a year whose limit NannyKeeper does not hold, comes back with a warning. " +
+      "NannyKeeper adds them to net pay, outside gross pay, without calculating tax on them. A transit or parking " +
+      "line that would take the employee's total for the pay date's month over the IRS monthly limit is refused, " +
+      "and the refusal says how much is left; pay the rest as other_earnings, which counts as wages. A line in a " +
+      "year whose limit NannyKeeper does not hold comes back with a warning. " +
       'Mileage example: [{"type":"mileage","miles":42,"amount":0}].'
   );
 
