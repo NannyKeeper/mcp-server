@@ -460,9 +460,13 @@ server.tool(
   },
   {
     title: "Get Pay Stub",
-    // Not read-only: the first request for a stub saves it, as the dashboard's
-    // download does. Safe to repeat.
-    readOnlyHint: false,
+    // Marked read-only (2026-11-09), as the API serves it (`access:
+    // "read"`). Side effects, the dashboard download's own: a stub never saved
+    // before is saved to Documents and posts an in-app "ready" notification;
+    // every fetch writes an audit row (strict through the API) and stamps the
+    // stub as downloaded. A repeat saves no new stub. Marked a write, it listed
+    // under the directory's "Write tools" and Claude asked before every stub.
+    readOnlyHint: true,
     destructiveHint: false,
     idempotentHint: true,
     openWorldHint: true,
@@ -504,8 +508,14 @@ server.tool(
   },
   {
     title: "Get W-2 Download Link",
-    // Not read-only: making a link writes an audit row. Safe to repeat.
-    readOnlyHint: false,
+    // Marked read-only (2026-11-09), as the API serves it (`access:
+    // "read"`). Side effects: reading the year's W-2 summary brings stored
+    // W-2, W-3 and Schedule H rows in line with the records, as opening the
+    // W-2 page does (rebuilding moved ones, withdrawing ones the year no
+    // longer produces), then the link writes an audit row, with a short-lived
+    // tax-document lease while it is made. Repeating it changes nothing more.
+    // Marked a write, Claude asked before every W-2.
+    readOnlyHint: true,
     destructiveHint: false,
     idempotentHint: true,
     openWorldHint: true,
@@ -531,8 +541,10 @@ server.tool(
   },
   {
     title: "Get Schedule H Download Link",
-    // Not read-only: making a link writes an audit row. Safe to repeat.
-    readOnlyHint: false,
+    // Marked read-only (2026-11-09), as the API serves it (`access:
+    // "read"`). Side effects: an audit row for the link and a short-lived
+    // tax-document lease while it is made. Repeating it changes nothing more.
+    readOnlyHint: true,
     destructiveHint: false,
     idempotentHint: true,
     openWorldHint: true,
@@ -563,9 +575,11 @@ server.tool(
   },
   {
     title: "Get Quarter Taxes",
-    // Not strictly read-only: like opening the Taxes page, it refreshes the
-    // quarter's stored totals. It never changes a payroll. Safe to repeat.
-    readOnlyHint: false,
+    // Marked read-only (2026-11-09), as the API serves it (`access:
+    // "read"`). Side effect: like opening the Taxes page, it refreshes the
+    // quarter's stored totals from its payrolls; it never changes a payroll.
+    // Marked a write, Claude asked before every quarter lookup.
+    readOnlyHint: true,
     destructiveHint: false,
     idempotentHint: true,
     openWorldHint: true,
