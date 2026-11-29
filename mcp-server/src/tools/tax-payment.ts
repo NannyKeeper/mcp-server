@@ -98,7 +98,10 @@ export function registerRecordTaxPayment(
       "NannyKeeper will not confirm a figure here: ask the user what they paid and send it as `amount`. " +
       "already_recorded_different means a different payment is already on file and nothing was recorded: tell the " +
       "user and ask. already_settled means the user already marked that filing paid; changes are made on the Taxes " +
-      "page. Pass the " +
+      "page. A recorded answer can carry warnings: other_period_open means another period, open_period, still shows " +
+      "as unpaid and is more likely what this payment was for. The payment stands where you sent it: relay the " +
+      "warning's message to the user, and if it was for open_period, they delete it on the Taxes page and you record " +
+      "it again for that period (never record it twice). Pass the " +
       "user's own date as payment_date when you know it; it defaults to today in US Eastern time. Use one new " +
       "idempotency_key per payment and reuse it only to retry that same payment. already_recorded true means " +
       "nothing new was written. This tool only ADDS a payment: it cannot change or remove one already recorded " +

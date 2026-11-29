@@ -154,6 +154,8 @@ server.tool(
     "on the employee's profile); applied=false names the certificate still to collect. " +
     "Mileage and other reimbursements go in reimbursements, the same lines run_payroll takes. " +
     "Use this to validate your request before calling run_payroll. " +
+    // A run is never refused for an unended period; it is told.
+    "If the response carries a period_in_progress notice, the pay period has not ended. Confirm with the family that they mean to pay it early before calling run_payroll. " +
     "Same parameters as run_payroll. Requires a Starter+ subscription. " +
     "pay_date is optional. When omitted, the server picks the earliest valid business day on or " +
     "after pay_period_end, allowing for ACH submission lead time, and echoes it back in the response. " +
@@ -209,7 +211,7 @@ server.tool(
     "Returns the finalized status (processing/pending_funding/completed/scheduled) plus full tax breakdown, " +
     "net pay, employer costs, and the payroll ID for reference. " +
     "Requires a Starter+ subscription. " +
-    "Plans cap active employees per employer (Starter 1, Plus 5, Pro 5 included, expandable " +
+    "Plans cap active employees per employer (Starter 1, Plus 5, Pro 1 included per family, expandable " +
     "to 25 at $6/mo each); if the roster exceeds the plan's count, the API returns 403 with guidance — " +
     "the user adds employees at Settings → Billing in the dashboard (never billed implicitly via API), then retry. " +
     "pay_date is optional. When omitted, the server picks the earliest valid business day on or " +
@@ -223,7 +225,10 @@ server.tool(
     "net pay >$3,000; set confirm_ach_debit=true for first-time DD or if no DD in 30 days. " +
     "Mileage, transit, parking and other reimbursements: pass up to 10 lines in reimbursements. For mileage send " +
     "type mileage, the miles and amount 0, and NannyKeeper prices the miles at the IRS rate it holds for the pay " +
-    "period and pay date unless you pass rate_per_mile; a year it holds no rate for is refused with mileage_rate_unavailable. " +
+    "period and pay date, or at rate_per_mile or the household's own rate when lower, never above the IRS rate; " +
+    "a year it holds no IRS rate for is refused with mileage_rate_unavailable. " +
+    // An unended period is run, with a notice.
+    "A pay period that has not ended is still run; the response then carries a period_in_progress notice. " +
     "Tip: use preview_payroll first to validate your request and see results before committing. " +
     "Get employee_id from list_employees. employer_id is optional: leave it out and the API uses " +
     "the household your API key belongs to (pass it only when one account manages several households)."
@@ -563,7 +568,9 @@ server.tool(
     "owed); `federal` is the optional estimated payment (Form 1040-ES) for the IRS installment in " +
     "`installment_period`, which settles on Schedule H with Form 1040; `state_destinations` is each state " +
     "agency with its due date and what is owed; `state_lines` is " +
-    "wages and each state and local line. Amounts are dollars. A null amount means NannyKeeper will not stand " +
+    "wages and each state and local line; a state's local total is `local_tax_withheld` plus " +
+    "`local_tax_employer_shortfall` (local tax the employer owes that a paycheck could not withhold, such as " +
+    "Denver OPT). Amounts are dollars. A null amount means NannyKeeper will not stand " +
     "behind a figure yet: say so and give the reason (`waiting_on`, `fica`, `rate_needed`), and never report it " +
     "as $0 or as nothing owed. NannyKeeper does not file or pay for the household. " +
     "For a household other than the key's own, pass its employer_id."

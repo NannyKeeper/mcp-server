@@ -23,7 +23,8 @@ export const reimbursementLineSchema = z.object({
     .min(0)
     .max(9999)
     .describe(
-      "Dollars. For a mileage line with miles, send 0: NannyKeeper prices the miles and ignores this amount."
+      "Dollars. For a mileage line send 0 with the miles: NannyKeeper prices the miles and ignores this amount. " +
+        "A mileage line with an amount and no miles is refused; pay a non-mileage amount on an other line."
     ),
   miles: z
     .number()
@@ -37,9 +38,10 @@ export const reimbursementLineSchema = z.object({
     .max(5)
     .optional()
     .describe(
-      "Optional, mileage lines only. Leave it out and NannyKeeper uses the IRS business mileage rate it holds for the " +
-        "pay period and pay date. If it holds none for that year, the payroll is refused with mileage_rate_unavailable; pass the rate " +
-        "your agreement sets to continue."
+      "Optional, mileage lines only, for a rate below the IRS rate. Leave it out and NannyKeeper uses the rate the " +
+        "household set for the employee, else the IRS business mileage rate it holds for the pay period and pay date. " +
+        "Either way the miles are never priced above that IRS rate. If it holds no IRS rate for that year, the payroll is " +
+        "refused with mileage_rate_unavailable even with rate_per_mile, because a rate cannot be checked against the cap."
     ),
 });
 
