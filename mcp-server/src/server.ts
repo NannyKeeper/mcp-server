@@ -14,7 +14,7 @@ import { executeGetPayStub, executeGetW2, executeGetScheduleH, executeGetQuarter
 import type { ToolContext } from "./context.ts";
 import { applyConnectionLimits } from "./connection.ts";
 import { publicDescriptions, toolResult } from "./public-profile.ts";
-import { registerRecordTaxPayment } from "./tools/tax-payment.ts";
+import { registerRecordTaxPayment, registerRemoveTaxPayment } from "./tools/tax-payment.ts";
 export const MAX_TOOL_INPUT_ELEMENTS = 256;
 export function createNannyKeeperServer(version: string, context?: ToolContext) {
     const server = new McpServer({ name: "nannykeeper", version }, {
@@ -388,6 +388,7 @@ export function createNannyKeeperServer(version: string, context?: ToolContext) 
         openWorldHint: true,
     }, async (args) => toolResult(await executeGetQuarterTaxes(args, context), context?.publicConnection));
     registerRecordTaxPayment(server, context, EMPLOYER_ID_OPTIONAL);
+    registerRemoveTaxPayment(server, context, EMPLOYER_ID_OPTIONAL);
     registerVoidPayroll(server, context);
     return server;
 }

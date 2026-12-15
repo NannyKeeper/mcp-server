@@ -67,13 +67,14 @@ export function registerRecordTaxPayment(server: McpServer, context: ToolContext
         "user and ask. already_settled means the user already marked that filing paid; changes are made on the Taxes " +
         "page. A recorded answer can carry warnings: other_period_open means another period, open_period, still shows " +
         "as unpaid and is more likely what this payment was for. The payment stands where you sent it: relay the " +
-        "warning's message to the user, and if it was for open_period, they delete it on the Taxes page and you record " +
+        "warning's message to the user, and if it was for open_period, remove it with remove_tax_payment and record " +
         "it again for that period (never record it twice). Pass the " +
         "user's own date as payment_date when you know it; it defaults to today in US Eastern time. Use one new " +
         "idempotency_key per payment and reuse it only to retry that same payment. already_recorded true means " +
-        "nothing new was written. This tool only ADDS a payment: it cannot change or remove one already recorded " +
+        "nothing new was written. This tool only ADDS a payment: it cannot change one already recorded " +
         "(its method, confirmation number, date or amount), and calling it again with amount records a second " +
-        "payment. For a correction, send the user to the Taxes page in NannyKeeper. " +
+        "payment. To undo a payment recorded by mistake, call remove_tax_payment with payment.id from the answer; " +
+        "for any other correction, send the user to the Taxes page in NannyKeeper. " +
         "For a household other than the key's own, pass its employer_id."), {
         year: z.number().int().min(2020).max(2100).describe("The tax year, for example 2026."),
         quarter: z.number().int().min(1).max(4).describe("The calendar quarter, 1 to 4."),
@@ -121,4 +122,52 @@ export function registerRecordTaxPayment(server: McpServer, context: ToolContext
         idempotentHint: true,
         openWorldHint: true,
     }, async (args) => toolResult(await executeRecordTaxPayment(args, context), context?.publicConnection));
+}
+export interface RemoveTaxPaymentArgs {
+    payment_id: string;
+    employer_id?: string;
+}
+export async function executeRemoveTaxPayment(args: RemoveTaxPaymentArgs, context?: ToolContext): Promise<string> {
+    const { apiKey, apiBase } = getToolContext(context);
+    if (!apiKey) {
+        return JSON.stringify({
+            error: "NANNYKEEPER_API_KEY environment variable is not set. Get a key at nannykeeper.com/developers/keys",
+        });
+    }
+    const query = args.employer_id ? `?employer_id=${encodeURIComponent(args.employer_id)}` : "";
+    try {
+        const response = await fetch(`${apiBase}/api/v1/taxes/payments/${encodeURIComponent(args.payment_id)}${query}`, { method: "DELETE", headers: { Authorization: `Bearer ${apiKey}`, ...CLIENT_HEADER } });
+        const data = await response.json();
+        if (!response.ok) {
+            return JSON.stringify({
+                error: data.error?.message || `API error: ${response.status}`,
+                code: data.error?.code,
+                details: data.error?.details,
+            });
+        }
+        return JSON.stringify(data);
+    }
+    catch (error) {
+        return JSON.stringify({
+            error: `Network error: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+    }
+}
+export function registerRemoveTaxPayment(server: McpServer, context: ToolContext | undefined, employerId: z.ZodOptional<z.ZodString>): void {
+    server.tool("remove_tax_payment", context?.publicConnection ? publicDescriptions.remove_tax_payment : ("Remove a tax payment that was recorded by mistake, as Remove in the Taxes page's payment history does. " +
+        "Once it is gone, NannyKeeper reminds the household about what it covered again. It does not touch money: " +
+        "NannyKeeper never sent the payment. Confirm with the user which payment (amount, date, payee) before " +
+        "calling. payment_id is payment.id from record_tax_payment's answer. The answer names what was removed and " +
+        "re-reads the quarter in quarter_taxes. not_found means no such payment in this household (it may already " +
+        "be removed); owner_only means only the household's owner can remove it, on the Taxes page. " +
+        "For a household other than the key's own, pass its employer_id."), {
+        payment_id: z.string().uuid().describe("The payment's id: payment.id from record_tax_payment's answer."),
+        employer_id: employerId,
+    }, {
+        title: "Remove Tax Payment",
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: true,
+        openWorldHint: true,
+    }, async (args) => toolResult(await executeRemoveTaxPayment(args, context), context?.publicConnection));
 }

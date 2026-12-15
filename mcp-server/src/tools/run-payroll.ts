@@ -94,6 +94,7 @@ export async function executeRunPayroll(args: {
             }
             return JSON.stringify({
                 error: data.error?.message || `API error: ${response.status}`,
+                code: data.error?.code,
                 details: data.error?.details,
             });
         }
