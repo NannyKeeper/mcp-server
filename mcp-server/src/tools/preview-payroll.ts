@@ -9,6 +9,9 @@ export async function executePreviewPayroll(args: {
     pay_frequency: string;
     regular_hours?: number;
     overtime_hours?: number;
+    holiday_hours?: number;
+    vacation_hours?: number;
+    sick_hours?: number;
     bonus?: number;
     other_earnings?: number;
     bonus_overtime_treatment?: "included" | "excluded_discretionary" | "excluded_gift";
@@ -43,6 +46,9 @@ export async function executePreviewPayroll(args: {
                         employee_id: args.employee_id,
                         regular_hours: args.regular_hours,
                         overtime_hours: args.overtime_hours,
+                        ...(args.holiday_hours !== undefined ? { holiday_hours: args.holiday_hours } : {}),
+                        ...(args.vacation_hours !== undefined ? { vacation_hours: args.vacation_hours } : {}),
+                        ...(args.sick_hours !== undefined ? { sick_hours: args.sick_hours } : {}),
                         bonus: args.bonus,
                         other_earnings: args.other_earnings,
                         ...(args.bonus_overtime_treatment

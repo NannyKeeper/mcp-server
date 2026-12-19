@@ -106,6 +106,9 @@ export function createNannyKeeperServer(version: string, context?: ToolContext) 
             .describe("How often the employee is paid"),
         regular_hours: z.number().optional().describe("Regular hours worked this period (e.g., 40 for a full week)"),
         overtime_hours: z.number().optional().describe("Overtime hours worked this period"),
+        holiday_hours: z.number().min(0).optional().describe("Paid holiday hours, INSIDE regular_hours (never added to it), paid at the ordinary rate and shown on the pay stub as Holiday. Hourly employees only."),
+        vacation_hours: z.number().min(0).optional().describe("Paid vacation hours, INSIDE regular_hours, paid at the ordinary rate and shown on the pay stub as Vacation. Hourly employees only."),
+        sick_hours: z.number().min(0).optional().describe("Paid sick hours, INSIDE regular_hours, paid at the ordinary rate and shown on the pay stub as Sick. Hourly employees only. Refused where the work state keeps a sick-leave balance (California, Minnesota, Washington): there sick time is entered in the app."),
         bonus: z.number().optional().describe("Bonus amount in dollars for this period, 0 to 99,999"),
         other_earnings: z.number().optional().describe("Other earnings in dollars for this period, 0 to 99,999"),
         bonus_overtime_treatment: z
@@ -166,6 +169,9 @@ export function createNannyKeeperServer(version: string, context?: ToolContext) 
             .describe("How often the employee is paid"),
         regular_hours: z.number().optional().describe("Regular hours worked this period (e.g., 40 for a full week)"),
         overtime_hours: z.number().optional().describe("Overtime hours worked this period"),
+        holiday_hours: z.number().min(0).optional().describe("Paid holiday hours, INSIDE regular_hours (never added to it), paid at the ordinary rate and shown on the pay stub as Holiday. Hourly employees only."),
+        vacation_hours: z.number().min(0).optional().describe("Paid vacation hours, INSIDE regular_hours, paid at the ordinary rate and shown on the pay stub as Vacation. Hourly employees only."),
+        sick_hours: z.number().min(0).optional().describe("Paid sick hours, INSIDE regular_hours, paid at the ordinary rate and shown on the pay stub as Sick. Hourly employees only. Refused where the work state keeps a sick-leave balance (California, Minnesota, Washington): there sick time is entered in the app."),
         bonus: z.number().optional().describe("Bonus amount in dollars for this period, 0 to 99,999"),
         other_earnings: z.number().optional().describe("Other earnings in dollars for this period, 0 to 99,999"),
         bonus_overtime_treatment: z
