@@ -150,7 +150,7 @@ export function createNannyKeeperServer(version: string, context?: ToolContext) 
         "Scheduled responses include is_estimated=true — numbers may shift slightly at fire time " +
         "if YTD or rate configs change between approve and fire. " +
         "Direct deposit callers: set confirm_large_payroll=true for totals >$5,000 or any single " +
-        "net pay >$3,000; set confirm_ach_debit=true for first-time DD or if no DD in 30 days. " +
+        "net pay >$3,000; set confirm_ach_debit=true for the household's first-ever direct-deposit payroll. " +
         "Mileage, transit, parking and other reimbursements: pass up to 10 lines in reimbursements. For mileage send " +
         "type mileage, the miles and amount 0, and NannyKeeper prices the miles at the IRS rate it holds for the pay " +
         "period and pay date, or at rate_per_mile or the household's own rate when lower, never above the IRS rate; " +
@@ -190,7 +190,7 @@ export function createNannyKeeperServer(version: string, context?: ToolContext) 
         confirm_ach_debit: z
             .boolean()
             .optional()
-            .describe("Required for first-time direct-deposit payroll or when the last DD authorization is >30 days old."),
+            .describe("Required for the household's first-ever direct-deposit payroll. Later runs may send it; it changes nothing."),
         off_cycle: z
             .boolean()
             .optional()
@@ -258,7 +258,7 @@ export function createNannyKeeperServer(version: string, context?: ToolContext) 
         return toolResult(result, context?.publicConnection);
     });
     server.tool("manage_autopilot", context?.publicConnection ? publicDescriptions.manage_autopilot : ("Manage an EXISTING Autopilot enrollment for a household employee. Actions: " +
-        "`pause` (stop new generation — an already-scheduled run still fires unless voided from the payroll page), " +
+        "`pause` (stop new generation; a run already scheduled is HELD, not sent and not cancelled, until Autopilot is resumed in time, or it can be voided from the payroll page; a pause in the last seconds before a run fires may not stop it), " +
         "`resume` (re-checks eligibility + clears the failure counter), " +
         "`skip` (skip the next period; with through_date, skip every period up to that date for a vacation), " +
         "`disable` (turn Autopilot off — soft-deleted so the ledger + ACH authorization are retained; the employee can re-enroll in-app). " +
